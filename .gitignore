@@ -1,0 +1,65 @@
+# Dependency Directories
+node_modules/
+jspm_packages/
+web_modules/
+
+# Build and Compilation Outputs
+dist/
+build/
+release/
+out/
+bin/
+obj/
+*.dmg
+*.exe
+*.app
+*.zip
+*.tar.gz
+
+# Next.js / Vite / Electron build caches
+.next/
+.nuxt/
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+.npm/
+.yarn/
+.pnpm-store/
+
+# IDEs and Text Editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.env.production
+.env.development
+.env.local
+
+# Operating System Junk
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# SQLite Database and Runtime files
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Logs and Debug files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*

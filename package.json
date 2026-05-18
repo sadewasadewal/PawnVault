@@ -1,0 +1,36 @@
+{
+  "name": "pawnvault-pos-terminal",
+  "version": "1.0.0",
+  "description": "Secure Point of Sale wrapper for PawnVault Database Engines",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder -m"
+  },
+  "build": {
+    "asar": false,
+    "appId": "com.pawnvault.terminal",
+    "productName": "PawnVault Terminal",
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.finance",
+      "identity": null
+    },
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "backend/**/*",
+      "frontend/**/*"
+    ]
+  },
+  "author": "Antigravity",
+  "license": "Private",
+  "devDependencies": {
+    "electron": "^41.2.1",
+    "electron-builder": "^26.8.1"
+  }
+}

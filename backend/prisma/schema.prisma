@@ -1,0 +1,162 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "darwin", "darwin-arm64"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Customer {
+  id         String             @id @default(uuid())
+  firstName  String
+  lastName   String
+  idNumber   String             @unique
+  phone      String
+  address    String
+  createdAt  DateTime           @default(now())
+  documents  CustomerDocument[]
+  loans      Loan[]
+}
+
+model CustomerDocument {
+  id           String   @id @default(uuid())
+  customerId   String
+  documentType String
+  fileUrl      String
+  customer     Customer @relation(fields: [customerId], references: [id])
+}
+
+model PawnItem {
+  id              String      @id @default(uuid())
+  jewelryType     String
+  itemCode        String      @unique
+  description     String
+  karat           String
+  weight          Float
+  estimatedValue  Float
+  status          String      // e.g. PAWNED, RELEASED, FORFEITED, SOLD
+  storageLocation String
+  photos          ItemPhoto[]
+  loan            Loan?
+  auction         Auction?
+}
+
+model ItemPhoto {
+  id         String   @id @default(uuid())
+  itemId     String
+  photoUrl   String
+  pawnItem   PawnItem @relation(fields: [itemId], references: [id])
+}
+
+model Loan {
+  id               String   @id @default(uuid())
+  customerId       String
+  itemId           String   @unique
+  staffId          String
+  principalAmount  Float
+  issueDate        DateTime @default(now())
+  dueDate          DateTime
+  status           String   // e.g. ACTIVE, SETTLED, DEFAULTED
+
+  customer         Customer @relation(fields: [customerId], references: [id])
+  pawnItem         PawnItem @relation(fields: [itemId], references: [id])
+  staff            Staff    @relation(fields: [staffId], references: [id])
+
+  payments         Payment[]
+  renewals         Renewal[]
+}
+
+model Payment {
+  id          String   @id @default(uuid())
+  loanId      String
+  staffId     String
+  amount      Float
+  paymentType String   // e.g. SETTLEMENT, PARTIAL, PENALTY, RENEWAL_FEE
+  paymentDate DateTime @default(now())
+
+  loan        Loan     @relation(fields: [loanId], references: [id])
+  staff       Staff    @relation(fields: [staffId], references: [id])
+}
+
+model Renewal {
+  id           String   @id @default(uuid())
+  loanId       String
+  oldDueDate   DateTime
+  newDueDate   DateTime
+  amountPaid   Float
+  renewalDate  DateTime @default(now())
+
+  loan         Loan     @relation(fields: [loanId], references: [id])
+}
+
+model Staff {
+  id           String   @id @default(uuid())
+  roleId       String
+  name         String
+  email        String   @unique
+  passwordHash String
+
+  role         Role     @relation(fields: [roleId], references: [id])
+  loansIssued  Loan[]
+  paymentsProcessed Payment[]
+  auditLogs    AuditLog[]
+}
+
+model Role {
+  id          String       @id @default(uuid())
+  roleName    String       @unique
+  staff       Staff[]
+  permissions Permission[]
+}
+
+model Permission {
+  id       String @id @default(uuid())
+  roleId   String
+  resource String
+  action   String
+
+  role     Role   @relation(fields: [roleId], references: [id])
+}
+
+model Auction {
+  id          String   @id @default(uuid())
+  itemId      String   @unique
+  startPrice  Float
+  auctionDate DateTime
+  status      String   // e.g. PENDING, SOLD, CANCELLED
+
+  pawnItem    PawnItem @relation(fields: [itemId], references: [id])
+  sales       AuctionSale[]
+}
+
+model AuctionSale {
+  id           String   @id @default(uuid())
+  auctionId    String
+  soldPrice    Float
+  buyerDetails String
+  saleDate     DateTime @default(now())
+
+  auction      Auction  @relation(fields: [auctionId], references: [id])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  staffId    String
+  action     String
+  tableName  String
+  recordId   String
+  payload    String   // Store as JSON string
+  createdAt  DateTime @default(now())
+
+  staff      Staff    @relation(fields: [staffId], references: [id])
+}
+
+model LoanInterestRule {
+  id                 String @id @default(uuid())
+  name               String
+  monthlyRate        Float
+  penaltyRatePerDay  Float
+  gracePeriodDays    Int
+}
